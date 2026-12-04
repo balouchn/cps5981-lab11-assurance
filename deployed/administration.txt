@@ -1,3 +1,1 @@
-admin_ssh=open
-open_port=22
-source=0.0.0.0/0
+admin_ssh=restricted
