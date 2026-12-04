@@ -1,23 +1,36 @@
 # Gate Policy
 
-> **Status: STARTER POLICY - NOT DEFENSIBLE.**
-> Policy version 0.1.0 warns on every finding and blocks nothing.
+> **Status: CONTROLLED RELEASE POLICY.**
+> Policy version 1.0.0 blocks serious IaC findings and pipeline findings.
 
 | Field | Value |
 |---|---|
-| Policy version | 0.1.0 |
-| Owner | UNASSIGNED |
-| Last reviewed | - |
+| Policy version | 1.0.0 |
+| Owner | Noorulain Balouch |
+| Last reviewed | 2026-12-04 |
 | Override procedure | Pull-request review required |
 
 ## JSON rules
 
 ```json
 {
-  "policy_version": "0.1.0",
-  "owner": "UNASSIGNED",
-  "default": "warn",
-  "rules": [],
+  "policy_version": "1.0.0",
+  "owner": "Noorulain Balouch",
+  "default": "record",
+  "rules": [
+    {
+      "source": "checkov",
+      "level": "block",
+      "decision": "block",
+      "reason": "IaC findings indicate an enforceable security weakness"
+    },
+    {
+      "source": "zizmor",
+      "level": "warning",
+      "decision": "block",
+      "reason": "Pipeline findings indicate an unsafe delivery-control weakness"
+    }
+  ],
   "exceptions": []
 }
 ```
