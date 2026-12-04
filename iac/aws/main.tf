@@ -17,7 +17,15 @@ resource "aws_s3_bucket" "student_data" {
 
 resource "aws_s3_bucket_acl" "student_data" {
   bucket = aws_s3_bucket.student_data.id
-  acl    = "public-read"
+  acl    = "private"
+}
+
+resource "aws_s3_bucket_public_access_block" "student_data" {
+  bucket = aws_s3_bucket.student_data.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 resource "aws_iam_role" "deploy" {
@@ -38,8 +46,8 @@ resource "aws_iam_role_policy" "deploy" {
     Version = "2012-10-17"
     Statement = [{
       Effect = "Allow"
-      Action = "*"
-      Resource = "*"
+      Action = ["s3:GetObject", "s3:PutObject"]
+      Resource = "${aws_s3_bucket.student_data.arn}/*"
     }]
   })
 }
@@ -51,14 +59,14 @@ resource "aws_security_group" "administration" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/8"]
   }
 }
 
 resource "aws_cloudtrail" "audit" {
   name                          = "cps5981-audit"
   s3_bucket_name                = aws_s3_bucket.student_data.id
-  enable_log_file_validation    = false
-  include_global_service_events = false
+  enable_log_file_validation    = true
+  include_global_service_events = true
 }
 

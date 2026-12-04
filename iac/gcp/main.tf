@@ -18,14 +18,15 @@ resource "google_storage_bucket" "student_data" {
 }
 
 resource "google_storage_bucket_iam_member" "public" {
+  count  = 0
   bucket = google_storage_bucket.student_data.name
   role   = "roles/storage.objectViewer"
   member = "allUsers"
 }
 
-resource "google_project_iam_member" "deploy_owner" {
+resource "google_project_iam_member" "deploy_bucket_writer" {
   project = "cps5981-example"
-  role    = "roles/owner"
+  role    = "roles/storage.objectCreator"
   member  = "serviceAccount:cps5981-deploy@example.invalid"
 }
 
@@ -38,7 +39,7 @@ resource "google_compute_firewall" "ssh" {
     ports    = ["22"]
   }
 
-  source_ranges = ["0.0.0.0/0"]
+  source_ranges = ["10.0.0.0/8"]
   target_tags   = ["ssh"]
 }
 
@@ -57,6 +58,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   attribute_mapping = {
     "google.subject" = "assertion.sub"
   }
+  attribute_condition = "attribute.repository == 'balouchn/cps5981-lab11-assurance'"
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
   }
