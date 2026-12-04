@@ -15,7 +15,7 @@ class GateTests(unittest.TestCase):
         start = text.index("{")
         end = text.index("\n}\n```", start)
         policy = json.loads(text[start:end + 2])
-        self.assertEqual(policy["policy_version"], "0.1.0")
+        self.assertEqual(policy["policy_version"], "1.0.0")
 
 
 if __name__ == "__main__":
