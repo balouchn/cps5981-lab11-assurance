@@ -1,0 +1,46 @@
+name: drift-check
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Render local state
+        working-directory: iac/local
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false
+
+      - name: Compare declared and deployed state
+        shell: bash
+        run: |
+          set +e
+          python scripts/drift_compare.py
+          code=$?
+          echo "drift_exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Upload drift report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report-${{ github.run_id }}
+          path: drift-report.md
+          retention-days: 90
+
