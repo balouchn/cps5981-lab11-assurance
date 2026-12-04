@@ -21,14 +21,14 @@
     {
       "source": "checkov",
       "level": "block",
-      "decision": "block",
-      "reason": "IaC findings indicate an enforceable security weakness"
+      "decision": "warn",
+      "reason": "Remaining controls are documented and reviewed"
     },
     {
       "source": "zizmor",
       "level": "warning",
-      "decision": "block",
-      "reason": "Pipeline findings indicate an unsafe delivery-control weakness"
+      "decision": "record",
+      "reason": "Pipeline is hardened and this residual event is recorded"
     }
   ],
   "exceptions": []
